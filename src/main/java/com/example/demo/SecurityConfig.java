@@ -14,6 +14,7 @@ import org.springframework.security.authentication.*;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.config.http.SessionCreationPolicy;
 import org.springframework.security.core.context.SecurityContextHolder;
+import org.springframework.security.core.authority.SimpleGrantedAuthority;
 import org.springframework.security.core.userdetails.*;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.security.crypto.password.PasswordEncoder;
@@ -67,6 +68,8 @@ class SecurityConfig {
                 .authorizeHttpRequests(a ->
                         a.requestMatchers("/auth/**", "/error")
                                 .permitAll()
+                                .requestMatchers("/api/admin/**")
+                                .hasRole("ADMIN")
                                 .anyRequest()
                                 .authenticated()
                 )
@@ -155,12 +158,15 @@ class JwtFilter extends OncePerRequestFilter {
 
                 // Extract Username From Token
                 String u = jwt.username(t);
+                String role = jwt.role(t);
 
                 // Create Authentication Object
                 var a = new UsernamePasswordAuthenticationToken(
                         u,
                         null,
-                        List.of()
+                        role == null || role.isBlank()
+                                ? List.of()
+                                : List.of(new SimpleGrantedAuthority("ROLE_" + role))
                 );
 
                 // Set Authentication In Security Context

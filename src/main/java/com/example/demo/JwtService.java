@@ -59,6 +59,16 @@ public class JwtService {
                 .getSubject();
     }
 
+    public String role(String token) {
+
+        return Jwts.parser()
+                .verifyWith(key)
+                .build()
+                .parseSignedClaims(token)
+                .getPayload()
+                .get("role", String.class);
+    }
+
     // =====================================
     // 3. VALIDATE JWT TOKEN
     // =====================================
